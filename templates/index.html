@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HILLGUARD AI | Flood Monitoring</title>
+
+    <link rel="stylesheet"
+          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<div class="sidebar">
+    <div class="brand">
+        <div class="brand-icon">⛰</div>
+        <div>
+            <h2>HILLGUARD</h2>
+            <small>AI DISASTER INTELLIGENCE</small>
+        </div>
+    </div>
+
+    <div class="nav-title">MAIN MENU</div>
+
+    <button class="nav-btn active" data-section="dashboard">
+        ▦ Dashboard
+    </button>
+
+    <button class="nav-btn" data-section="monitoring">
+        ◉ Live Monitoring
+    </button>
+
+    <button class="nav-btn" data-section="map-section">
+        ⌖ Risk Map
+    </button>
+
+    <button class="nav-btn" data-section="alerts-section">
+        ⚠ Alerts
+    </button>
+
+    <button class="nav-btn" data-section="history-section">
+        ▤ History
+    </button>
+
+    <button class="nav-btn" data-section="safety-section">
+        ⛑ Safety Guide
+    </button>
+
+    <div class="sidebar-bottom">
+        <div class="system-status">
+            <span class="online-dot"></span>
+            SYSTEM ONLINE
+        </div>
+        <small>Flood intelligence monitoring</small>
+        <small>Prototype v1.0</small>
+    </div>
+</div>
+
+
+<main class="main">
+
+    <header class="topbar">
+        <div>
+            <h1>Flood Intelligence Dashboard</h1>
+            <p>Hilly Region Monitoring & Early Warning System</p>
+        </div>
+
+        <div class="top-actions">
+            <span id="clock">--:--:--</span>
+            <button class="primary-btn" id="simulateBtn">
+                ⟳ Simulate Sensor Update
+            </button>
+        </div>
+    </header>
+
+
+    <section id="dashboard" class="page-section">
+
+        <div class="welcome">
+            <div>
+                <h2>Regional Risk Overview</h2>
+                <p>Monitor rainfall, terrain, water levels and village risk.</p>
+            </div>
+            <div class="live-tag">
+                <span class="online-dot"></span> LIVE SIMULATION
+            </div>
+        </div>
+
+
+        <div class="stats-grid">
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <span>Total Villages</span>
+                    <span>⌂</span>
+                </div>
+                <h2 id="totalVillages">0</h2>
+                <small>Monitoring locations</small>
+            </div>
+
+            <div class="stat-card critical-card">
+                <div class="stat-top">
+                    <span>Critical Risk</span>
+                    <span>⚠</span>
+                </div>
+                <h2 id="criticalCount">0</h2>
+                <small>Critical locations</small>
+            </div>
+
+            <div class="stat-card high-card">
+                <div class="stat-top">
+                    <span>High Risk</span>
+                    <span>◈</span>
+                </div>
+                <h2 id="highCount">0</h2>
+                <small>Require attention</small>
+            </div>
+
+            <div class="stat-card moderate-card">
+                <div class="stat-top">
+                    <span>Moderate Risk</span>
+                    <span>◎</span>
+                </div>
+                <h2 id="moderateCount">0</h2>
+                <small>Monitor closely</small>
+            </div>
+
+            <div class="stat-card low-card">
+                <div class="stat-top">
+                    <span>Low Risk</span>
+                    <span>✓</span>
+                </div>
+                <h2 id="lowCount">0</h2>
+                <small>Normal conditions</small>
+            </div>
+
+        </div>
+
+
+        <div class="content-grid">
+
+            <div class="panel map-panel">
+                <div class="panel-header">
+                    <div>
+                        <h3>Regional Risk Map</h3>
+                        <p>Village-level flood monitoring</p>
+                    </div>
+                    <span class="badge">GIS</span>
+                </div>
+
+                <div id="map"></div>
+
+                <div class="map-legend">
+                    <span><i class="legend-dot low"></i>Low</span>
+                    <span><i class="legend-dot moderate"></i>Moderate</span>
+                    <span><i class="legend-dot high"></i>High</span>
+                    <span><i class="legend-dot critical"></i>Critical</span>
+                </div>
+            </div>
+
+
+            <div class="panel risk-panel">
+                <div class="panel-header">
+                    <div>
+                        <h3>Risk Distribution</h3>
+                        <p>Regional risk classification</p>
+                    </div>
+                </div>
+
+                <canvas id="riskChart"></canvas>
+
+                <div class="average-risk">
+                    <span>Average Risk Score</span>
+                    <strong id="averageScore">0 / 100</strong>
+                </div>
+            </div>
+
+        </div>
+
+
+        <div class="panel">
+            <div class="panel-header">
+                <div>
+                    <h3>Village Risk Assessment</h3>
+                    <p>Latest risk score based on sensor data</p>
+                </div>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Village</th>
+                            <th>Rainfall</th>
+                            <th>Soil Moisture</th>
+                            <th>Water Level</th>
+                            <th>Flood Risk</th>
+                            <th>Landslide Risk</th>
+                            <th>Score</th>
+                        </tr>
+                    </thead>
+                    <tbody id="villageTable"></tbody>
+                </table>
+            </div>
+        </div>
+
+    </section>
+
+
+    <section id="monitoring" class="page-section hidden">
+
+        <div class="welcome">
+            <div>
+                <h2>Live Sensor Monitoring</h2>
+                <p>Simulated IoT telemetry from regional sensor stations</p>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-header">
+                <h3>Sensor Readings</h3>
+                <span class="badge">SIMULATED</span>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Village</th>
+                            <th>Rainfall (mm)</th>
+                            <th>Soil Moisture (%)</th>
+                            <th>Water Level (m)</th>
+                            <th>Slope (°)</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="sensorTable"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h3>Sensor Data Visualization</h3>
+            <canvas id="sensorChart"></canvas>
+        </div>
+
+    </section>
+
+
+    <section id="map-section" class="page-section hidden">
+
+        <div class="welcome">
+            <div>
+                <h2>Interactive Flood Risk Map</h2>
+                <p>Geographical locations and calculated risk zones</p>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div id="fullMap"></div>
+        </div>
+
+    </section>
+
+
+    <section id="alerts-section" class="page-section hidden">
+
+        <div class="welcome">
+            <div>
+                <h2>Early Warning Alerts</h2>
+                <p>Risk notifications generated from monitoring readings</p>
+            </div>
+        </div>
+
+        <div id="alertContainer"></div>
+
+    </section>
+
+
+    <section id="history-section" class="page-section hidden">
+
+        <div class="welcome">
+            <div>
+                <h2>Prediction History</h2>
+                <p>Previously recorded risk predictions</p>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>Village</th>
+                            <th>Flood Score</th>
+                            <th>Flood Level</th>
+                            <th>Landslide Score</th>
+                            <th>Landslide Level</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historyTable"></tbody>
+                </table>
+            </div>
+        </div>
+
+    </section>
+
+
+    <section id="safety-section" class="page-section hidden">
+
+        <div class="welcome">
+            <div>
+                <h2>Flood Safety & Evacuation Guide</h2>
+                <p>Recommended actions during flood and landslide threats</p>
+            </div>
+        </div>
+
+        <div class="safety-grid">
+
+            <div class="panel">
+                <h3>🟢 Low Risk</h3>
+                <p>Stay informed and monitor local weather reports.</p>
+            </div>
+
+            <div class="panel">
+                <h3>🟡 Moderate Risk</h3>
+                <p>Prepare emergency kits, medicines, documents and flashlights.</p>
+            </div>
+
+            <div class="panel">
+                <h3>🟠 High Risk</h3>
+                <p>Stay away from rivers, streams, steep slopes and unstable terrain. Prepare to move to safer locations.</p>
+            </div>
+
+            <div class="panel">
+                <h3>🔴 Critical Risk</h3>
+                <p>Follow official evacuation orders. Move to designated shelters. Never cross flood water.</p>
+            </div>
+
+        </div>
+
+        <div class="panel">
+            <h3>Emergency Preparedness Checklist</h3>
+
+            <label class="check-row">
+                <input type="checkbox"> Emergency drinking water
+            </label>
+
+            <label class="check-row">
+                <input type="checkbox"> First aid kit and medicines
+            </label>
+
+            <label class="check-row">
+                <input type="checkbox"> Charged phone and power bank
+            </label>
+
+            <label class="check-row">
+                <input type="checkbox"> Important documents protected
+            </label>
+
+            <label class="check-row">
+                <input type="checkbox"> Family evacuation plan
+            </label>
+
+            <label class="check-row">
+                <input type="checkbox"> Know the nearest designated shelter
+            </label>
+        </div>
+
+    </section>
+
+
+    <footer>
+        HILLGUARD AI · Flood & Landslide Risk Monitoring Prototype
+        <br>
+        Not an official emergency warning service
+    </footer>
+
+</main>
+
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+
+</body>
+</html>
